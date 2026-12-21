@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import type { FormEvent } from 'react';
 import { Link, Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CircleCheck, LockKeyhole, Mail, ShieldCheck, UserRound } from 'lucide-react';
+import { ArrowLeft, ArrowRight, CircleCheck, Mail, ShieldCheck, UserRound } from 'lucide-react';
 import { affiliations, profileSchema } from '@microvolunteer/shared';
 import type { Profile } from '@microvolunteer/shared';
 import { api, errorMessage } from '../lib/api';
@@ -131,7 +131,7 @@ function ProfileForm({ viewer }: { viewer: Profile }) {
     finally { setBusy(false); }
   }
 
-  return <form className="panel stack-form" onSubmit={save}>
+  return <form className="stack-form request-form" onSubmit={save}>
     <label>Full name<input name="name" autoComplete="name" required minLength={2} maxLength={70} defaultValue={viewer.name ?? ''} /></label>
     <label>Campus affiliation<select name="affiliation" required defaultValue={viewer.affiliation ?? ''}>
       <option value="" disabled>Choose your affiliation</option>
@@ -153,14 +153,18 @@ export function ProfilePage() {
   if (loading) return <div className="shell page"><Loading /></div>;
   if (sessionError) return <div className="shell page"><Feedback>{sessionError}</Feedback></div>;
   if (!viewer) return <AccountGate title="Profile" />;
-  return <div className="shell page">
-    <PageHeading title={viewer.name ? 'Your profile' : 'Set up your profile'}>{isDemo ? 'Current fictional demo profile.' : 'Manage your campus affiliation and how other participants reach you.'}</PageHeading>
+  return <div className="shell page form-page">
+    <PageHeading title={viewer.name ? 'Your profile' : 'Set up your profile'}>{isDemo ? 'Switch fictional accounts using the demo bar.' : 'Manage your affiliation and contact preferences.'}</PageHeading>
     <div className="form-layout">
-      {isDemo ? <section className="panel demo-profile"><span className="avatar avatar-large">{viewer.name ? initials(viewer.name) : <UserRound />}</span>
-        <h2>{viewer.name}</h2><p>{viewer.affiliation}</p><p className="break-word">{viewer.email}</p><p>Use the demo toolbar to switch profiles and try both sides of a request.</p>
+      {isDemo ? <section className="demo-profile">
+        <div className="profile-identity"><span className="avatar avatar-large">{viewer.name ? initials(viewer.name) : <UserRound aria-hidden="true" />}</span>
+          <h2>{viewer.name}</h2></div>
+        <dl><div><dt>Campus affiliation</dt><dd>{viewer.affiliation}</dd></div>
+          <div><dt>Sample email</dt><dd className="break-word">{viewer.email}</dd></div>
+          <div><dt>Preferred contact</dt><dd>Email</dd></div></dl>
       </section> : <ProfileForm viewer={viewer} />}
-      <aside className="safety-panel"><span className="square-icon"><LockKeyhole size={23} aria-hidden="true" /></span>
-        <h2>Contact privacy</h2><p>Your verified email and phone number are shared with the other participant only as needed to coordinate an active request.</p>
+      <aside className="safety-panel">
+        <h2>Contact privacy</h2><p>{isDemo ? 'The fictional contact becomes visible to both participants after a volunteer accepts the request.' : 'Only your preferred contact method is shared with the other participant during an active request.'}</p>
         {viewer.admin && <Link className="button button-outline" to="/reports">Review reports</Link>}
       </aside>
     </div>

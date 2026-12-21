@@ -5,6 +5,7 @@ import type { Profile } from '@microvolunteer/shared';
 import { campus, errorMessage } from './api';
 import type { DataSource } from './api';
 import { demo } from './demo';
+import { standaloneDemo } from './runtime';
 
 interface AppState {
   source: DataSource;
@@ -20,7 +21,7 @@ const Context = createContext<AppState | null>(null);
 
 export function AppProvider({ children }: { children: ReactNode }) {
   const { pathname } = useLocation();
-  const isDemo = pathname === '/demo' || pathname.startsWith('/demo/');
+  const isDemo = standaloneDemo || pathname === '/demo' || pathname.startsWith('/demo/');
   const source = isDemo ? demo : campus;
   const [revision, setRevision] = useState(0);
   const refresh = useCallback(() => setRevision((previous) => previous + 1), []);

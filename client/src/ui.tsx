@@ -2,10 +2,10 @@ import { useEffect, useState } from 'react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 import {
-  Accessibility, ArrowRight, BookOpen, Clock3, HandHeart, HeartHandshake,
-  Leaf, MapPin, PackageCheck, Shapes, CircleAlert, Inbox, ImagePlus, X,
+  Accessibility, ArrowUpRight, BookOpen, Clock3, HandHeart, HeartHandshake,
+  Leaf, MapPin, PackageCheck, Shapes, CircleAlert, ImagePlus, X,
 } from 'lucide-react';
-import { categoryNames, imageMaxBytes, imageTypes, statusNames } from '@microvolunteer/shared';
+import { categoryNames, durations, imageMaxBytes, imageTypes, statusNames } from '@microvolunteer/shared';
 import type { Category, RequestCard, Status } from '@microvolunteer/shared';
 
 const icons = {
@@ -38,24 +38,24 @@ export function formatDate(value: string) {
 
 export function RequestCardView({ item, base }: { item: RequestCard; base: string }) {
   return <article className="request-card">
-    <Link className="request-card-link" to={base + '/requests/' + item.id}>
-      <div className={'card-visual palette-' + item.category}>
-        {item.imageUrl
-          ? <img src={item.imageUrl} alt="" loading="lazy" />
-          : <span className="card-placeholder"><CategoryIcon category={item.category} size={32} /></span>}
-        <StatusPill status={item.status} deadline={item.deadline} />
-      </div>
+    <div className="request-card-row">
       <div className="request-card-content">
-        <span className={'category-text category-' + item.category}><CategoryIcon category={item.category} size={15} />{categoryNames[item.category]}</span>
-        <h3>{item.title}</h3>
+        <div className="card-kicker"><span className="category-text">{categoryNames[item.category]}</span>
+          <StatusPill status={item.status} deadline={item.deadline} /></div>
+        <h3><Link className="request-title-link" to={base + '/requests/' + item.id}>{item.title}</Link></h3>
         <p>{item.description}</p>
         <div className="card-meta">
-          <span><MapPin size={16} aria-hidden="true" />{item.location}</span>
-          <span><Clock3 size={16} aria-hidden="true" />{item.minutes} min</span>
-          <ArrowRight className="card-arrow" size={18} aria-hidden="true" />
+          <span><Clock3 size={15} aria-hidden="true" /><strong>{item.minutes} min</strong></span>
+          <span><MapPin size={15} aria-hidden="true" />{item.location}</span>
         </div>
       </div>
-    </Link>
+      <div className="card-tail" aria-hidden="true">
+        <div className={'card-visual' + (item.imageUrl ? '' : ' card-visual-placeholder')}>
+          {item.imageUrl ? <img src={item.imageUrl} alt="" loading="lazy" /> : <CategoryIcon category={item.category} size={24} />}
+        </div>
+        <ArrowUpRight className="card-arrow" size={17} />
+      </div>
+    </div>
   </article>;
 }
 
@@ -65,11 +65,11 @@ export function Feedback({ children, success = false }: { children: ReactNode; s
   </div>;
 }
 
-export function Loading() { return <p className="loading" role="status"><span />Loading…</p>; }
+export function Loading() { return <p className="loading" role="status">Loading…</p>; }
 
 export function Empty({ title, children, action }: { title: string; children: ReactNode; action?: ReactNode }) {
-  return <div className="empty"><span className="square-icon"><Inbox size={24} aria-hidden="true" /></span>
-    <h3>{title}</h3><p>{children}</p>{action}
+  return <div className="empty">
+    <h2>{title}</h2><p>{children}</p>{action}
   </div>;
 }
 
@@ -80,8 +80,8 @@ export function PageHeading({ title, children, action }: { title: string; childr
 }
 
 export function TimeChoices({ value, onChange }: { value: string; onChange: (value: string) => void }) {
-  return <div className="time-choices" aria-label="Available time">
-    {['', '5', '15', '30', '60'].map((time) =>
+  return <div className="time-choices" role="group" aria-label="Available time">
+    {['', ...durations.map(String)].map((time) =>
       <button className="time-chip" type="button" key={time} aria-pressed={value === time} onClick={() => onChange(time)}>
         {time ? time + ' min' : 'Any duration'}
       </button>)}

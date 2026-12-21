@@ -110,7 +110,7 @@ test('campus lifecycle through the production bundle with SMTP verification', as
   } finally { await helperContext.close(); }
 });
 
-test('demo completes a fictional request entirely on the client', async ({ page, isMobile }, info) => {
+test('demo filters, posts photos, coordinates and confirms without contacting the campus API', async ({ page, isMobile }, info) => {
   const campusCalls: string[] = [];
   page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) campusCalls.push(request.url()); });
   await page.goto('/demo/explore');
@@ -121,14 +121,40 @@ test('demo completes a fictional request entirely on the client', async ({ page,
   await expect(page.getByRole('link', { name: /Quick clean-up/ })).toBeVisible();
   await expect(page.getByRole('link', { name: /Sort books for the donation shelf/ })).toHaveCount(0);
   await page.screenshot({ path: info.outputPath('demo-explore.png'), fullPage: true });
-  await page.getByRole('link', { name: /Quick clean-up/ }).click();
-  await page.getByRole('button', { name: 'Accept request' }).click();
-  await expect(page.getByText('arun@example.test', { exact: true })).toBeVisible();
-  await page.getByRole('button', { name: 'Submit completion' }).click();
-  await page.getByRole('button', { name: 'Send to requester' }).click();
+  const title = 'Sort textbooks for the campus book swap';
+  await page.goto('/demo/post');
+  await page.getByLabel('Title', { exact: true }).fill(title);
+  await page.getByLabel('Description').fill('Sort one box of first-year textbooks by subject near the library entrance. Labels are ready.');
+  await page.getByLabel('Category').selectOption('community');
+  await page.getByLabel('Campus location').selectOption('Central Library');
+  await page.getByLabel('Estimated minutes').fill('15');
+  await page.locator('#request-photo').setInputFiles(requestPhoto);
+  await expect(page.getByRole('img', { name: 'Selected photo preview' })).toBeVisible();
+  await page.getByRole('checkbox', { name: /safety and privacy/ }).check();
+  await page.getByRole('button', { name: 'Post request', exact: true }).click();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await noOverflow(page);
+  await page.reload();
+  await expect(page.getByRole('img', { name: /Request photo for/ })).toHaveAttribute('src', /^data:image\/webp/);
+  await expect(page.getByRole('button', { name: 'Accept request' })).toHaveCount(0);
   await page.getByLabel('View as').selectOption('arun');
+  await expect(page.getByText('maya@example.test', { exact: true })).toHaveCount(0);
+  await page.getByRole('button', { name: 'Accept request' }).click();
+  await expect(page.getByText('maya@example.test', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Submit completion' }).click();
+  await page.locator('#completion-photo').setInputFiles(requestPhoto);
+  await page.getByRole('button', { name: 'Send to requester' }).click();
+  await expect(page.getByText('The work has been submitted for confirmation.')).toBeVisible();
+  await page.getByLabel('View as').selectOption('maya');
+  await expect(page.getByRole('img', { name: 'Completion photo from the assigned volunteer' })).toBeVisible();
   await page.getByRole('button', { name: 'Confirm completion' }).click();
   await expect(page.getByText('The requester has confirmed completion.')).toBeVisible();
+  await expect(page.getByText('arun@example.test', { exact: true })).toHaveCount(0);
+  await page.goto('/demo/activities');
+  await page.getByRole('button', { name: 'Completed', exact: true }).click();
+  await expect(page.getByRole('heading', { name: title })).toBeVisible();
+  await page.goto('/demo/impact');
+  await expect(page.getByRole('article').filter({ hasText: 'Fulfilled requests' })).toContainText('4');
   await page.getByRole('button', { name: 'Reset', exact: true }).last().click();
   await page.getByRole('link', { name: /Quick clean-up/ }).click();
   await expect(page.getByRole('button', { name: 'Accept request' })).toBeVisible();

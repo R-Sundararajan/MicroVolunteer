@@ -3,7 +3,7 @@ import type { FormEvent } from 'react';
 import { Link, useLocation, useNavigate, useParams, useSearchParams } from 'react-router-dom';
 import {
   ArrowLeft, ArrowRight, CalendarDays, ChevronDown, Clock3, Flag, LockKeyhole,
-  Mail, MapPin, Phone, Plus, Search, ShieldCheck, SlidersHorizontal, X,
+  Mail, MapPin, Phone, Search, SlidersHorizontal, X,
 } from 'lucide-react';
 import {
   actionMessages, actionNames, categories, categoryNames, createRequestSchema, filterSchema,
@@ -43,12 +43,10 @@ export function Explore() {
 
   return <div className="shell page">
     <PageHeading title="Explore requests">
-      Find a little way to help around campus.
+      Browse requests from the SSN campus community.
     </PageHeading>
     <section className="availability" aria-label="Time-based volunteering">
-      <div className="availability-intro"><span className="availability-icon"><Clock3 size={22} aria-hidden="true" /></span>
-        <div><h2>How much time do you have?</h2><p>See open requests that fit your schedule.</p></div>
-      </div>
+      <h2><Clock3 size={19} aria-hidden="true" /> How much time do you have?</h2>
       <TimeChoices value={filters.time ?? ''} onChange={(time) => update('time', time)} />
     </section>
     <div className="feed-toolbar">
@@ -63,8 +61,8 @@ export function Explore() {
     </div>
     <div className="feed-layout">
       <aside id="feed-filters" className={'filter-panel' + (showFilters ? ' filter-panel-visible' : '')} aria-label="Request filters">
-        <div className="filter-header"><h2><SlidersHorizontal size={18} aria-hidden="true" /> Filters</h2>
-          <button className="text-button" type="button" onClick={() => setParams({})}>Reset</button></div>
+        <div className="filter-header"><h2>Filters</h2>
+          <button className="text-button" type="button" onClick={() => setParams({})}>Clear filters</button></div>
         <label>Category<select value={filters.category ?? ''} onChange={(event) => update('category', event.target.value)}>
           <option value="">All categories</option>
           {categories.map((item) => <option key={item} value={item}>{categoryNames[item]}</option>)}
@@ -74,13 +72,14 @@ export function Explore() {
         </select></label>
         <label>Status<select value={filters.time ? 'open' : filters.status} disabled={!!filters.time} onChange={(event) => update('status', event.target.value)}>
           <option value="open">Open requests</option><option value="all">All statuses</option><option value="completed">Completed</option>
-        </select></label>
+        </select>{filters.time && <small>Time filters show open requests.</small>}</label>
         <button className="button button-outline button-small filter-toggle" type="button" onClick={() => setShowFilters(false)}>
           Done <ChevronDown size={16} aria-hidden="true" />
         </button>
       </aside>
       <section className="feed-results" aria-label="Request results">
-        <div className="results-top"><h2>{filters.status === 'open' || filters.time ? 'Available requests' : filters.status === 'completed' ? 'Completed requests' : 'All requests'}</h2>
+        <div className="results-top"><div><h2>{filters.status === 'open' || filters.time ? 'Available requests' : filters.status === 'completed' ? 'Completed requests' : 'All requests'}</h2>
+          {activeFeed.data && <p className="results-count" role="status">{activeFeed.data.items.length} shown</p>}</div>
           <label className="sort-label"><span>Sort by</span><select value={filters.sort} onChange={(event) => update('sort', event.target.value)}>
             <option value="newest">Newest first</option><option value="deadline">Earliest deadline</option><option value="duration">Shortest duration</option>
           </select></label></div>
@@ -129,10 +128,12 @@ export function PostRequest() {
   if (loading) return <div className="shell page"><Loading /></div>;
   if (sessionError) return <div className="shell page"><Feedback>{sessionError}</Feedback></div>;
   if (!viewer?.name) return <AccountGate title="Post a request" />;
-  return <div className="shell page">
-    <PageHeading title="Post a request">Give a nearby volunteer enough information to know how they can help.</PageHeading>
-    <div className="form-layout">
-      <form className="panel stack-form" onSubmit={submit}>
+  return <div className="shell page form-page">
+    <PageHeading title="Post a request">Describe one task a volunteer can help with on campus.</PageHeading>
+    <div className="form-layout posting-layout">
+      <aside className="posting-notes"><details className="safety-panel safety-guide"><summary>Safety and privacy</summary>
+        <ul>{safetyRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></details></aside>
+      <form className="stack-form request-form" onSubmit={submit}>
         <label>Title<input name="title" required minLength={5} maxLength={90} placeholder="e.g. Sort books for the donation shelf" /></label>
         <label>Description<textarea name="description" required minLength={20} maxLength={1200} rows={5} placeholder="Describe the task, what’s ready and where to meet in a public campus area." /></label>
         <div className="form-row">
@@ -145,18 +146,16 @@ export function PostRequest() {
           <label>Estimated minutes<input name="minutes" type="number" min={1} max={240} required placeholder="e.g. 15" /></label>
           <label>Deadline <span className="optional">optional · local time</span><input type="datetime-local" name="deadline" /></label>
         </div>
+        <div><p className="field-title">Request photo <span className="optional">optional</span></p><ImageInput id="request-photo" file={file} onChange={setFile} /></div>
         <label>Contact method<select name="contactMethod" defaultValue={viewer.contactMethod}>
-          <option value="email">Campus email</option>
+          <option value="email">{isDemo ? 'Fictional email' : 'Campus email'}</option>
           {!isDemo && <option value="phone" disabled={!viewer.phone}>Phone{viewer.phone ? '' : ' · add in profile'}</option>}
         </select><small>Shared with the assigned volunteer while the request is active.</small></label>
-        {!isDemo && <div><p className="field-title">Request photo <span className="optional">optional</span></p><ImageInput id="request-photo" file={file} onChange={setFile} /></div>}
         <label className="check-label"><input type="checkbox" name="safe" value="true" required /> <span>I’ve checked that my request follows the safety and privacy guidelines.</span></label>
         {error && <Feedback>{error}</Feedback>}
         <div className="form-actions"><Link to={base + '/explore'} className="button button-outline">Cancel</Link>
-          <button className="button button-primary" disabled={busy}><Plus size={18} aria-hidden="true" /> {busy ? 'Posting…' : 'Post request'}</button></div>
+          <button className="button button-primary" disabled={busy}>{busy ? 'Posting…' : 'Post request'}</button></div>
       </form>
-      <aside className="safety-panel"><span className="square-icon"><ShieldCheck size={23} aria-hidden="true" /></span><h2>Safety and privacy</h2>
-        <ul>{safetyRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></aside>
     </div>
   </div>;
 }
@@ -195,9 +194,8 @@ function RequestActions({ details, reload, notice }: { details: RequestDetail; r
     finally { setBusy(false); }
   }
 
-  return <section className="panel action-panel" aria-label="Request actions">
-    <h2>Get involved</h2>
-    {details.role && <p>{details.role === 'requester' ? 'You posted this request.' : 'You’re the assigned volunteer.'}</p>}
+  return <section className="action-panel" aria-label="Request actions" aria-busy={busy}>
+    <h2>{details.role === 'requester' ? 'Manage your request' : details.role === 'volunteer' ? 'Your volunteering task' : details.status === 'OPEN' ? 'Volunteer' : 'Request status'}</h2>
     {details.actions.length === 0 && !viewer && details.status === 'OPEN' && !isDemo && (!details.deadline || Date.parse(details.deadline) > Date.now()) &&
       <Link className="button button-primary" to={'/signin?next=' + encodeURIComponent('/requests/' + details.id)}>Sign in to accept</Link>}
     {details.actions.length === 0 && viewer && !viewer.name && details.status === 'OPEN' && !isDemo &&
@@ -218,8 +216,8 @@ function RequestActions({ details, reload, notice }: { details: RequestDetail; r
       <button className="text-button" type="button" onClick={() => setConfirmAction(undefined)}>Keep request</button>
     </div>}
     {submitting && details.actions.includes('submit') && <form className="stack-form" onSubmit={(event) => { event.preventDefault(); void act('submit'); }}>
-      {!isDemo && <div><p className="field-title">Completion photo <span className="optional">optional</span></p>
-        <ImageInput id="completion-photo" file={file} onChange={setFile} /></div>}
+      <div><p className="field-title">Completion photo <span className="optional">optional</span></p>
+        <ImageInput id="completion-photo" file={file} onChange={setFile} /></div>
       <button className="button button-primary" disabled={busy}>{busy ? 'Sending…' : 'Send to requester'}</button>
       <button type="button" className="text-button" onClick={() => { setSubmitting(false); setFile(undefined); }}>Back</button>
     </form>}
@@ -237,11 +235,12 @@ function RequestActions({ details, reload, notice }: { details: RequestDetail; r
 }
 
 export function RequestPage() {
-  const { source, base, isDemo, revision } = useApp();
+  const { source, base, isDemo, revision, viewer } = useApp();
   const { state } = useLocation();
   const { id = '' } = useParams();
   const [reloadToken, setReloadToken] = useState(0);
-  const load = useCallback(() => source.detail(id), [source, id]);
+  const actor = isDemo ? viewer?.id : undefined;
+  const load = useCallback(() => isDemo && !actor ? Promise.resolve(null) : source.detail(id), [source, id, isDemo, actor]);
   const resource = useResource(load, revision + reloadToken, true);
   const details = resource.data;
 
@@ -250,34 +249,36 @@ export function RequestPage() {
     {!details && resource.loading && <Loading />}
     {resource.error && <Feedback>{resource.error} <button type="button" className="text-button" onClick={() => setReloadToken((value) => value + 1)}>Retry</button></Feedback>}
     {details && <div className="detail-layout">
-      <article className="panel detail-article">
+      <article className="detail-article">
         <header>
           <div className="detail-kicker"><span className={'category-text category-' + details.category}><CategoryIcon category={details.category} size={17} />{categoryNames[details.category]}</span><StatusPill status={details.status} deadline={details.deadline} /></div>
           <h1>{details.title}</h1>
           <div className="detail-meta"><span><MapPin size={18} aria-hidden="true" />{details.location}</span><span><Clock3 size={18} aria-hidden="true" />About {details.minutes} minutes</span>
             {details.deadline && <span><CalendarDays size={18} aria-hidden="true" />Due {formatDate(details.deadline)} IST</span>}</div>
         </header>
-        {details.imageUrl && <img className="detail-photo" src={details.imageUrl} alt={'Request photo for ' + details.title} />}
         <section className="detail-text"><h2>About this request</h2><p>{details.description}</p></section>
+        <footer className="requester"><span className="avatar">{initials(details.requesterName)}</span><div><strong>{details.requesterName}</strong>
+          <small>{details.requesterAffiliation ?? 'Campus member'} · Posted {formatDate(details.createdAt)} IST</small></div></footer>
+      </article>
+      <aside className="detail-sidebar">
+        <RequestActions key={id + base + (actor ?? '')} details={details} notice={typeof state?.success === 'string' ? state.success : undefined} reload={() => setReloadToken((value) => value + 1)} />
+        <section className="contact-panel">
+          <h2><LockKeyhole size={19} aria-hidden="true" /> Private coordination</h2>
+          {details.contact ? <><p>{isDemo ? 'Fictional contact for ' + details.contact.name + '.' : 'Coordinate with ' + details.contact.name + ' directly.'}</p>
+            {isDemo ? <strong>{details.contact.value}</strong> : <a className="contact-link" href={(details.contact.method === 'phone' ? 'tel:' : 'mailto:') + details.contact.value}>
+              {details.contact.method === 'phone' ? <Phone size={17} aria-hidden="true" /> : <Mail size={17} aria-hidden="true" />}{details.contact.value}</a>}</>
+            : <p>Only the requester and assigned volunteer can see contact details during an active task.</p>}
+        </section>
+      </aside>
+      {(details.imageUrl || details.completionImageUrl || (details.role && details.claimedAt)) && <div className="detail-evidence">
+        {details.imageUrl && <section className="detail-text"><h2>Request photo</h2><img className="detail-photo" src={details.imageUrl} alt={'Request photo for ' + details.title} /></section>}
         {details.completionImageUrl && <section className="detail-text"><h2>Completion photo</h2><img className="detail-photo" alt="Completion photo from the assigned volunteer" src={details.completionImageUrl} /></section>}
         {details.role && details.claimedAt && <section className="detail-text detail-history"><h2>Activity</h2><ul>
           <li>Accepted {formatDate(details.claimedAt)} IST</li>
           {details.submittedAt && <li>Submitted {formatDate(details.submittedAt)} IST</li>}
           {details.completedAt && <li>Confirmed {formatDate(details.completedAt)} IST</li>}
         </ul></section>}
-        <footer className="requester"><span className="avatar">{initials(details.requesterName)}</span><div><strong>{details.requesterName}</strong>
-          <small>{details.requesterAffiliation ?? 'Campus member'} · Posted {formatDate(details.createdAt)} IST</small></div></footer>
-      </article>
-      <aside className="detail-sidebar">
-        <RequestActions key={id + base} details={details} notice={typeof state?.success === 'string' ? state.success : undefined} reload={() => setReloadToken((value) => value + 1)} />
-        <section className="safety-panel contact-panel">
-          <h2><LockKeyhole size={19} aria-hidden="true" /> Private coordination</h2>
-          {details.contact ? <><p>Coordinate with {details.contact.name} directly.</p>
-            {isDemo ? <strong>{details.contact.value}</strong> : <a className="contact-link" href={(details.contact.method === 'phone' ? 'tel:' : 'mailto:') + details.contact.value}>
-              {details.contact.method === 'phone' ? <Phone size={17} aria-hidden="true" /> : <Mail size={17} aria-hidden="true" />}{details.contact.value}</a>}</>
-            : <p>Contact details are shared only with the requester and assigned volunteer while they coordinate an active task.</p>}
-        </section>
-      </aside>
+      </div>}
     </div>}
   </div>;
 }
