@@ -1,5 +1,7 @@
 # MicroVolunteer implementation plan
 
+The initial MVP is complete. The current phase is local refinement and YRC submission evidence. Render and Neon deployment work is suspended.
+
 1. Establish the React/Vite and Express workspace, the Drizzle schema and migrations, verified-email sessions, and the responsive design system.
 2. Build campus request discovery and creation, atomic claim and completion actions, bounded image processing, and private coordination.
 3. Add activities, impact, report review, and a public interactive demo that uses fictional data in browser storage.

@@ -2,28 +2,31 @@
 
 ## Completed
 
-- Workspace configuration and version-controlled PostgreSQL migration.
-- Responsive landing, Explore, request creation, details, activities, profile and community impact.
-- Verified-email authentication, private coordination and lifecycle transitions.
-- Image validation and PostgreSQL storage. Optional completion images are participant-only.
-- Report submission and restricted review.
-- Isolated fictional browser demo and idempotent development seed.
-- Docker Compose, Neon and Render setup instructions.
+- Audited the landing page, Explore, request creation, request details, My activities, profile, impact, sign-in and verification in Chrome at desktop and mobile widths.
+- Replaced the tall request tiles with scannable rows. Brought task acceptance ahead of photos on mobile, added mobile access to impact, and simplified forms, navigation and activity and impact summaries.
+- Extended the existing browser-local demo to accept request and completion photos, use fictional contact details and show a fuller sample history.
+- Built a standalone version of the same demo with relative assets and hash routes for static project-site hosting.
+- Preserved the verified campus flow, PostgreSQL lifecycle, private media and contact authorization, impact and report review.
 
 ## Verification
 
-- Clean lockfile install, TypeScript checking, linting and production build passed. Vite reports non-blocking annotation warnings from Zod during bundling.
-- Vitest passed 24 tests against the shared rules and a disposable native PostgreSQL 17 database. Coverage includes input validation, domain and session checks, one-time verification, simultaneous claims, image validation and metadata removal, contact and image authorization, transitions, impact calculations, moderation and demo isolation.
-- Playwright passed six end-to-end workflows on desktop Chrome at 1440 × 960 and a Pixel 7 viewport. Both ran verified sign-in against a loopback SMTP inbox, filtered discovery, posting and accepting a request, private coordination, proof image uploads, rework, confirmation, activity and impact pages, report review, and the demo. The demo tests observed zero calls to the campus API.
-- The built migration command ran twice against local PostgreSQL 17 and the fictional seed ran twice. Docker Compose configuration validated. The workflow tests used the native PostgreSQL instance and test SMTP server because Docker Desktop was stopped.
-- The production npm audit returned zero known vulnerabilities at verification time.
+| Check | Result |
+| --- | --- |
+| TypeScript and ESLint | Passed. |
+| Vitest | 24 unit and PostgreSQL integration tests passed. |
+| Playwright | Six end-to-end scenarios passed across desktop Chrome at 1440 × 960 and a Pixel 7 viewport. Coverage includes local SMTP sign-in, browsing and time filtering, posting images, accepting, private coordination, rework, confirmation, activities and impact, report review, and the fictional demo with no campus API calls. |
+| Accessibility and reflow | No violations detected by the automated axe rules used on the nine checked views at desktop and 320px mobile widths. No horizontal overflow on those views. The desktop and 412px mobile layouts were also reviewed visually. |
+| Full and standalone builds | Both passed. Vite reports non-blocking annotation warnings from Zod. |
+| Static subpath | The standalone build ran locally under `/MicroVolunteer/` on desktop and mobile. Photos loaded, refreshed hash routes worked, the demo could accept requests, and the browser stayed within the static site. |
 
-## Pending before campus launch
+Tests used a local PostgreSQL instance and an isolated SMTP inbox. The campus email delivery and hosting paths are outside this phase.
 
-- Select an approved production sender and confirm the campus email domain and moderator email. The default domain is `ssn.edu.in`.
-- Authorize publishing the repository and provisioning Neon and Render, then configure production secrets through the providers.
-- Verify live campus delivery and run the deployment smoke checks from the README.
+## Evidence and publication
+
+See the [nine screenshots](../README.md#walkthrough-and-screenshots), [69-second walkthrough](demo/microvolunteer-walkthrough.webm) and [submission checklist](SUBMISSION.md). The source archive packages the reviewed Git revision.
+
+Public GitHub publication, a website URL and optional public video hosting remain pending approval. Render and Neon work is suspended.
 
 ## Known limitations
 
-The free Render plan can have cold starts. Moderation is a manual report queue and rate limits are maintained within the Express process. Demo content is fictional and demo uploads are omitted.
+The static demo simulates two fictional student accounts and stores photos and workflow state in the browser. It has a bounded upload budget. The campus application supports one assigned volunteer per request, two optional photos and manual report review.
