@@ -13,3 +13,4 @@
 - Each lifecycle mutation is a conditional database update. Completion photos are written or cleared in the same transaction.
 - The demo runs in browser storage with a fictional two-person workflow. The demo client does not call campus APIs. A separate authenticated development seed adds fictional evaluation requests only to loopback PostgreSQL.
 - Impact counts confirmed requests. Completion rate uses completed divided by completed plus cancelled. Ongoing requests are excluded.
+- Request photos, campus location and visible statuses follow the reporting patterns used by FixMyStreet. The Explore list and filters draw on Idealist's opportunity discovery. [FixMyStreet](https://www.fixmystreet.com/) · [Idealist](https://www.idealist.org/en/volunteer)

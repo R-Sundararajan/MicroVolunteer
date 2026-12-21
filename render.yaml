@@ -1,0 +1,32 @@
+services:
+  - type: web
+    name: microvolunteer
+    runtime: node
+    plan: free
+    autoDeployTrigger: 'off'
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: node server/dist/migrate.mjs && npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.18.0
+      - key: NODE_ENV
+        value: production
+      - key: CAMPUS_EMAIL_DOMAIN
+        value: ssn.edu.in
+      - key: EMAIL_TRANSPORT
+        value: resend
+      - key: TRUST_PROXY_HOPS
+        value: '1'
+      - key: APP_ORIGIN
+        sync: false
+      - key: DATABASE_URL
+        sync: false
+      - key: DATABASE_DIRECT_URL
+        sync: false
+      - key: EMAIL_FROM
+        sync: false
+      - key: RESEND_API_KEY
+        sync: false
+      - key: ADMIN_EMAIL
+        sync: false
