@@ -25,7 +25,7 @@ Tests used a local PostgreSQL instance and an isolated SMTP inbox. The campus em
 
 See the [nine screenshots](../README.md#walkthrough-and-screenshots), [69-second walkthrough](demo/microvolunteer-walkthrough.webm) and [submission checklist](SUBMISSION.md). The source archive packages the reviewed Git revision.
 
-Public GitHub publication, a website URL and optional public video hosting remain pending approval. Render and Neon work is suspended.
+The public submission links and standalone GitHub Pages workflow are recorded in the [submission checklist](SUBMISSION.md). Render and Neon work remains suspended.
 
 ## Known limitations
 

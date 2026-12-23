@@ -2,9 +2,13 @@
 
 **Small acts. Real impact.**
 
+[Try the public YRC demo](https://microvolunteer-yrc.vercel.app)
+
 Students often need a hand with tasks such as sorting books for a campus drive or carrying supplies. The people nearby who could help may have only a few minutes between classes and no easy way to find those requests.
 
 MicroVolunteer connects students at **SSN College of Engineering** through small, time-bounded requests. It was built for the December 2026 SSN Youth Red Cross challenge, **“Volunteers for a Better World – Spreading Kindness, Inspiring Change,”** to make everyday acts of kindness easier to offer and coordinate.
+
+[Open the interactive demo](https://r-sundararajan.github.io/MicroVolunteer/) · [Watch the 69-second walkthrough](https://r-sundararajan.github.io/MicroVolunteer/demo/microvolunteer-walkthrough.webm)
 
 ![MicroVolunteer landing page](docs/screenshots/desktop-landing.webp)
 
@@ -18,7 +22,15 @@ The campus app also supports campus-email verification, activity history, reques
 
 ## Walkthrough and screenshots
 
-[Watch the recorded walkthrough](docs/demo/microvolunteer-walkthrough.webm) · [Submission checklist](docs/SUBMISSION.md)
+Follow the book-swap request from discovery to confirmation in three short clips from the running demo.
+
+| Clip | What it shows |
+| --- | --- |
+| [Browse and filter · 0:04–0:15](https://r-sundararajan.github.io/MicroVolunteer/demo/microvolunteer-walkthrough.webm#t=4,15) | Find open tasks that fit a 15-minute break. |
+| [Post and accept · 0:15–0:37](https://r-sundararajan.github.io/MicroVolunteer/demo/microvolunteer-walkthrough.webm#t=15,37) | Attach a photo, switch to the volunteer account, and see the assigned contact after accepting. |
+| [Complete and review impact · 0:37–1:09](https://r-sundararajan.github.io/MicroVolunteer/demo/microvolunteer-walkthrough.webm#t=37,68.88) | Submit completion, confirm as the requester, and review activity and impact. |
+
+[Recorded walkthrough in the repository](docs/demo/microvolunteer-walkthrough.webm) · [Submission checklist](docs/SUBMISSION.md)
 
 The screenshots come from the running application. Demo accounts, requests and activity figures are fictional.
 
@@ -73,7 +85,7 @@ React, TypeScript, Vite, Tailwind CSS and Lucide on the client. Express, Postgre
 ## Known limitations
 
 - The demo simulates accounts and contact sharing in one browser. It records reports locally and has a small storage limit for uploaded photos.
-- Local campus email verification uses Mailpit. Live campus email delivery and hosting are outside this submission-preparation phase.
+- The public site hosts the fictional demo. The campus app runs locally with PostgreSQL and Mailpit for email verification.
 - Report review is manual. Each request supports one assigned volunteer, one request photo and one optional completion photo.
 - Completion rate counts confirmed tasks among completed and cancelled requests. Contributed time uses request estimates.
 
