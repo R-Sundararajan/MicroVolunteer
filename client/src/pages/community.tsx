@@ -21,15 +21,14 @@ export function Landing() {
   return <>
     <section className="shell hero">
       <div className="hero-copy">
-        <p className="campus-label">SSN College of Engineering{standaloneDemo ? ' · Interactive demo' : ''}</p>
+        <p className="campus-label">SSN College of Engineering</p>
         <h1>Small acts.<br /><span>Real impact.</span></h1>
         <p className="hero-description">Find a campus volunteering task you can do between classes, or post a request for help.</p>
         <div className="hero-actions">
           <Link to={base + '/explore'} className="button button-primary">Browse requests <ArrowRight size={17} aria-hidden="true" /></Link>
           <Link to={base + '/post'} className="button button-outline">Request help</Link>
         </div>
-        {standaloneDemo ? <p className="demo-caption">Requests, profiles and activity are fictional and stay in this browser.</p>
-          : <Link to="/demo/explore" className="demo-link">Try the interactive demo <ArrowRight size={15} aria-hidden="true" /></Link>}
+        {!standaloneDemo && <Link to="/demo/explore" className="demo-link">Try the interactive demo <ArrowRight size={15} aria-hidden="true" /></Link>}
       </div>
       <figure className="hero-media">
         <img src={mediaUrl('campus-volunteers.webp')} fetchPriority="high" alt="Three students sort donated books together in a leafy campus courtyard" width="1320" height="990" />
@@ -69,7 +68,7 @@ export function ImpactPage() {
   ] as const : [];
 
   return <div className="shell page">
-    <PageHeading title="Community impact">{isDemo ? 'Based on fictional requests in this demo.' : 'Confirmed volunteering activity across campus.'}</PageHeading>
+    <PageHeading title="Community impact">{!isDemo && 'Confirmed volunteering activity across campus.'}</PageHeading>
     {loading && <Loading />}
     {error && <Feedback>{error} <button className="text-button" type="button" onClick={() => setRetry((value) => value + 1)}>Retry</button></Feedback>}
     {data && <>

@@ -154,19 +154,19 @@ export function ProfilePage() {
   if (sessionError) return <div className="shell page"><Feedback>{sessionError}</Feedback></div>;
   if (!viewer) return <AccountGate title="Profile" />;
   return <div className="shell page form-page">
-    <PageHeading title={viewer.name ? 'Your profile' : 'Set up your profile'}>{isDemo ? 'Switch fictional accounts using the demo bar.' : 'Manage your affiliation and contact preferences.'}</PageHeading>
-    <div className="form-layout">
+    <PageHeading title={viewer.name ? 'Your profile' : 'Set up your profile'}>{!isDemo && 'Manage your affiliation and contact preferences.'}</PageHeading>
+    <div className={isDemo ? 'single-form' : 'form-layout'}>
       {isDemo ? <section className="demo-profile">
         <div className="profile-identity"><span className="avatar avatar-large">{viewer.name ? initials(viewer.name) : <UserRound aria-hidden="true" />}</span>
           <h2>{viewer.name}</h2></div>
         <dl><div><dt>Campus affiliation</dt><dd>{viewer.affiliation}</dd></div>
-          <div><dt>Sample email</dt><dd className="break-word">{viewer.email}</dd></div>
+          <div><dt>Email</dt><dd className="break-word">{viewer.email}</dd></div>
           <div><dt>Preferred contact</dt><dd>Email</dd></div></dl>
       </section> : <ProfileForm viewer={viewer} />}
-      <aside className="safety-panel">
-        <h2>Contact privacy</h2><p>{isDemo ? 'The fictional contact becomes visible to both participants after a volunteer accepts the request.' : 'Only your preferred contact method is shared with the other participant during an active request.'}</p>
+      {!isDemo && <aside className="safety-panel">
+        <h2>Contact privacy</h2><p>Your preferred contact method is shared with the other participant during an active request.</p>
         {viewer.admin && <Link className="button button-outline" to="/reports">Review reports</Link>}
-      </aside>
+      </aside>}
     </div>
   </div>;
 }

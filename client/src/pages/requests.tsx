@@ -130,9 +130,9 @@ export function PostRequest() {
   if (!viewer?.name) return <AccountGate title="Post a request" />;
   return <div className="shell page form-page">
     <PageHeading title="Post a request">Describe one task a volunteer can help with on campus.</PageHeading>
-    <div className="form-layout posting-layout">
-      <aside className="posting-notes"><details className="safety-panel safety-guide"><summary>Safety and privacy</summary>
-        <ul>{safetyRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></details></aside>
+    <div className={isDemo ? 'single-form' : 'form-layout posting-layout'}>
+      {!isDemo && <aside className="posting-notes"><details className="safety-panel safety-guide"><summary>Safety and privacy</summary>
+        <ul>{safetyRules.map((rule) => <li key={rule}>{rule}</li>)}</ul></details></aside>}
       <form className="stack-form request-form" onSubmit={submit}>
         <label>Title<input name="title" required minLength={5} maxLength={90} placeholder="e.g. Sort books for the donation shelf" /></label>
         <label>Description<textarea name="description" required minLength={20} maxLength={1200} rows={5} placeholder="Describe the task, what’s ready and where to meet in a public campus area." /></label>
@@ -147,11 +147,16 @@ export function PostRequest() {
           <label>Deadline <span className="optional">optional · local time</span><input type="datetime-local" name="deadline" /></label>
         </div>
         <div><p className="field-title">Request photo <span className="optional">optional</span></p><ImageInput id="request-photo" file={file} onChange={setFile} /></div>
-        <label>Contact method<select name="contactMethod" defaultValue={viewer.contactMethod}>
-          <option value="email">{isDemo ? 'Fictional email' : 'Campus email'}</option>
-          {!isDemo && <option value="phone" disabled={!viewer.phone}>Phone{viewer.phone ? '' : ' · add in profile'}</option>}
-        </select><small>Shared with the assigned volunteer while the request is active.</small></label>
-        <label className="check-label"><input type="checkbox" name="safe" value="true" required /> <span>I’ve checked that my request follows the safety and privacy guidelines.</span></label>
+        {isDemo ? <>
+          <input type="hidden" name="contactMethod" value="email" />
+          <input type="hidden" name="safe" value="true" />
+        </> : <>
+          <label>Contact method<select name="contactMethod" defaultValue={viewer.contactMethod}>
+            <option value="email">Campus email</option>
+            <option value="phone" disabled={!viewer.phone}>Phone{viewer.phone ? '' : ' · add in profile'}</option>
+          </select><small>Shared with the assigned volunteer while the request is active.</small></label>
+          <label className="check-label"><input type="checkbox" name="safe" value="true" required /> <span>I’ve checked that my request follows the safety and privacy guidelines.</span></label>
+        </>}
         {error && <Feedback>{error}</Feedback>}
         <div className="form-actions"><Link to={base + '/explore'} className="button button-outline">Cancel</Link>
           <button className="button button-primary" disabled={busy}>{busy ? 'Posting…' : 'Post request'}</button></div>
@@ -189,7 +194,7 @@ function RequestActions({ details, reload, notice }: { details: RequestDetail; r
     setError(''); setSuccess(''); setBusy(true);
     try {
       await source.report(details.id, { reason: String(data.get('reason')), details: String(data.get('details') ?? '') });
-      setReported(true); setReporting(false); setSuccess(isDemo ? 'Demo report recorded in this browser.' : 'Report submitted for review.');
+      setReported(true); setReporting(false); setSuccess(isDemo ? 'Report saved.' : 'Report submitted for review.');
     } catch (error) { setError(errorMessage(error)); }
     finally { setBusy(false); }
   }
@@ -262,13 +267,13 @@ export function RequestPage() {
       </article>
       <aside className="detail-sidebar">
         <RequestActions key={id + base + (actor ?? '')} details={details} notice={typeof state?.success === 'string' ? state.success : undefined} reload={() => setReloadToken((value) => value + 1)} />
-        <section className="contact-panel">
-          <h2><LockKeyhole size={19} aria-hidden="true" /> Private coordination</h2>
-          {details.contact ? <><p>{isDemo ? 'Fictional contact for ' + details.contact.name + '.' : 'Coordinate with ' + details.contact.name + ' directly.'}</p>
+        {(!isDemo || details.contact) && <section className="contact-panel">
+          <h2>{isDemo ? 'Contact' : <><LockKeyhole size={19} aria-hidden="true" /> Private coordination</>}</h2>
+          {details.contact ? <><p>{details.contact.name}</p>
             {isDemo ? <strong>{details.contact.value}</strong> : <a className="contact-link" href={(details.contact.method === 'phone' ? 'tel:' : 'mailto:') + details.contact.value}>
               {details.contact.method === 'phone' ? <Phone size={17} aria-hidden="true" /> : <Mail size={17} aria-hidden="true" />}{details.contact.value}</a>}</>
             : <p>Only the requester and assigned volunteer can see contact details during an active task.</p>}
-        </section>
+        </section>}
       </aside>
       {(details.imageUrl || details.completionImageUrl || (details.role && details.claimedAt)) && <div className="detail-evidence">
         {details.imageUrl && <section className="detail-text"><h2>Request photo</h2><img className="detail-photo" src={details.imageUrl} alt={'Request photo for ' + details.title} /></section>}

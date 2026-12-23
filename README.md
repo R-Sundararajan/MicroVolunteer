@@ -18,7 +18,7 @@ MicroVolunteer connects students at **SSN College of Engineering** through small
 2. **Find and accept** an open task that fits 5, 15, 30, or 60 minutes. The assigned volunteer and requester can then see each other’s contact method.
 3. **Complete and confirm** the task. The volunteer can attach a completion photo, and the requester confirms the result or asks for more work.
 
-The campus app also supports campus-email verification, activity history, request reports, and impact calculated from confirmed activity. The interactive demo mirrors the key workflows with fictional accounts and browser-local data.
+The campus app also supports campus-email verification, activity history, request reports, and impact calculated from confirmed activity.
 
 ## Walkthrough and screenshots
 
@@ -32,23 +32,21 @@ Follow the book-swap request from discovery to confirmation in three short clips
 
 [Recorded walkthrough in the repository](docs/demo/microvolunteer-walkthrough.webm) · [Submission checklist](docs/SUBMISSION.md)
 
-The screenshots come from the running application. Demo accounts, requests and activity figures are fictional.
-
 | Explore | Post a request |
 | --- | --- |
 | ![Desktop Explore request list and availability filters](docs/screenshots/desktop-explore.webp) | ![Desktop request creation form with an attached photo](docs/screenshots/desktop-create-request.webp) |
 
 | Request details | My activities |
 | --- | --- |
-| ![Accepted request with fictional contact information](docs/screenshots/desktop-request-details.webp) | ![Desktop activity history](docs/screenshots/desktop-my-activities.webp) |
+| ![Request details after acceptance](docs/screenshots/desktop-request-details.webp) | ![Desktop activity history](docs/screenshots/desktop-my-activities.webp) |
 
 | Community impact | Profile |
 | --- | --- |
-| ![Desktop community impact dashboard with fictional activity](docs/screenshots/desktop-impact.webp) | ![Desktop fictional demo profile](docs/screenshots/desktop-profile.webp) |
+| ![Desktop community impact dashboard](docs/screenshots/desktop-impact.webp) | ![Desktop profile](docs/screenshots/desktop-profile.webp) |
 
 | Mobile request feed | Mobile request creation |
 | --- | --- |
-| <img src="docs/screenshots/mobile-explore.webp" width="300" alt="Mobile Explore with the 15-minute filter selected"> | <img src="docs/screenshots/mobile-create-request.webp" width="300" alt="Mobile request creation with a fictional request and photo"> |
+| <img src="docs/screenshots/mobile-explore.webp" width="300" alt="Mobile Explore with the 15-minute filter selected"> | <img src="docs/screenshots/mobile-create-request.webp" width="300" alt="Mobile request creation with a photo"> |
 
 ## Run locally
 
@@ -76,17 +74,10 @@ npm run db:migrate
 npm run dev
 ```
 
-On PowerShell, use `Copy-Item .env.example .env` for the copy step. Open [the app](http://localhost:5173) and [the local Mailpit inbox](http://localhost:8025). To test with fictional accounts, set `CAMPUS_EMAIL_DOMAIN=example.test` in `.env`, run `npm run db:seed`, and verify `maya@example.test` or `arun@example.test` through Mailpit. [Local developer guide](docs/DEVELOPMENT.md)
+On PowerShell, use `Copy-Item .env.example .env` for the copy step. Open [the app](http://localhost:5173) and [the local Mailpit inbox](http://localhost:8025). To load the sample accounts and requests, follow the [local developer guide](docs/DEVELOPMENT.md).
 
 ## Stack
 
 React, TypeScript, Vite, Tailwind CSS and Lucide on the client. Express, PostgreSQL, Drizzle, Zod and Sharp on the server. Docker Compose and Mailpit support local development. Vitest and Playwright cover validation, database behaviour and browser workflows.
-
-## Known limitations
-
-- The demo simulates accounts and contact sharing in one browser. It records reports locally and has a small storage limit for uploaded photos.
-- The public site hosts the fictional demo. The campus app runs locally with PostgreSQL and Mailpit for email verification.
-- Report review is manual. Each request supports one assigned volunteer, one request photo and one optional completion photo.
-- Completion rate counts confirmed tasks among completed and cancelled requests. Contributed time uses request estimates.
 
 [Verification record](docs/PROGRESS.md) · [Architecture plan](docs/PLAN.md)

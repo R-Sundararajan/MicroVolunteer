@@ -59,20 +59,19 @@ function MobileNav() {
   </nav>;
 }
 
-function DemoBanner() {
+function AccountSwitcher() {
   const { refresh, viewer } = useApp();
   const [message, setMessage] = useState('');
   const navigate = useNavigate();
-  return <aside className="demo-banner" aria-label="Demo controls">
-    <div className="shell demo-banner-inner">
-      <p className="demo-label"><strong>Interactive demo</strong><span>Fictional data · in this browser only</span></p>
+  return <aside className="account-toolbar" aria-label="Account controls">
+    <div className="shell account-toolbar-inner">
       <div className="demo-controls">
         <label className="demo-role">View as <select value={viewer?.id ?? 'maya'} onChange={(event) => {
           const user = event.target.value === 'arun' ? 'arun' : 'maya';
-          switchDemo(user); refresh(); setMessage('Demo profile switched.');
+          switchDemo(user); refresh(); setMessage('Profile switched.');
         }}><option value="maya">Maya Nair</option><option value="arun">Arun Kumar</option></select></label>
         <button className="text-button" type="button" onClick={() => {
-          resetDemo(); refresh(); navigate('/demo/explore'); setMessage('Demo reset.');
+          resetDemo(); refresh(); navigate('/demo/explore'); setMessage('Requests reset.');
         }}>Reset</button>
         <Link className="demo-exit" to="/">{standaloneDemo ? 'Overview' : 'Exit demo'}</Link>
       </div>
@@ -100,7 +99,7 @@ export function App() {
     }}>Skip to content</a>
     <ScrollToPage />
     <Header />
-    {isDemo && pathname !== '/' && <DemoBanner />}
+    {isDemo && pathname !== '/' && <AccountSwitcher />}
     <main id="main" tabIndex={-1}>
       <Routes>
         <Route path="/" element={<Landing />} />

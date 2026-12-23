@@ -114,7 +114,7 @@ test('demo filters, posts photos, coordinates and confirms without contacting th
   const campusCalls: string[] = [];
   page.on('request', (request) => { if (new URL(request.url()).pathname.startsWith('/api/')) campusCalls.push(request.url()); });
   await page.goto('/demo/explore');
-  await expect(page.getByText('Interactive demo', { exact: true })).toBeVisible();
+  await expect(page.getByLabel('View as')).toBeVisible();
   if (isMobile) await expect(page.getByRole('navigation', { name: 'Quick navigation' })).toBeVisible();
   await noOverflow(page);
   await page.getByRole('button', { name: '15 min', exact: true }).click();
@@ -130,7 +130,7 @@ test('demo filters, posts photos, coordinates and confirms without contacting th
   await page.getByLabel('Estimated minutes').fill('15');
   await page.locator('#request-photo').setInputFiles(requestPhoto);
   await expect(page.getByRole('img', { name: 'Selected photo preview' })).toBeVisible();
-  await page.getByRole('checkbox', { name: /safety and privacy/ }).check();
+  await expect(page.getByText('Safety and privacy', { exact: true })).toHaveCount(0);
   await page.getByRole('button', { name: 'Post request', exact: true }).click();
   await expect(page.getByRole('heading', { name: title })).toBeVisible();
   await noOverflow(page);

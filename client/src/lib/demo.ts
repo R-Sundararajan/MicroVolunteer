@@ -143,7 +143,7 @@ export const demo: DataSource = {
     const { image, ...fields } = Object.fromEntries(data);
     const input = createRequestSchema.safeParse(fields);
     if (!input.success) throw new Error(input.error.issues[0].message);
-    if (input.data.contactMethod !== 'email') throw new Error('Choose the fictional email contact method.');
+    if (input.data.contactMethod !== 'email') throw new Error('Choose email as the contact method.');
     const owner = read().user;
     const imageUrl = image instanceof File ? await prepareDemoPhoto(image) : null;
     const state = read();
